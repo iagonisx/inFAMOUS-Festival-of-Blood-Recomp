@@ -76,14 +76,15 @@ $env:PS3_OVERLAY_INI             = $settingsIni
 $env:PS3_SHADER_CACHE_DIR        = Join-Path $root "work\shader_cache"
 $env:PS3_INPUT_MAP               = Join-Path $root "input.toml"
 
-# Native SPU job runner + culling/anim acceleration
-# Note: GPU_LIGHT / GPU_SSAO stay disabled until FoB SPU light/SSAO routine addresses are mapped (otherwise gameplay renders too dark)
+# Native SPU job runner + verified FoB culling (208/209/210) + GPU deferred lighting (219) & GPU SSAO (226)
 $env:PS3_NATIVE_JOBS             = "1"
 $env:PS3_NATIVE_CULL             = "1"
-$env:PS3_NATIVE_ANIM             = "1"
-$env:PS3_PC_J204                 = "7"
+$env:PS3_NATIVE_ANIM             = "0"
+$env:PS3_PC_J204                 = "0"
 $env:PS3_D                       = "0"
 $env:PS3_D_TICK                  = "0"
+$env:PS3RECOMP_ENG_GPU_LIGHT     = "07000B80:07384B80"
+$env:PS3RECOMP_ENG_GPU_SSAO      = "0F800000"
 
 $env:GCM_SEMA_ACQUIRE            = "1"
 $env:GCM_SEMA_ACQUIRE_MS         = "200"
