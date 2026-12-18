@@ -9,12 +9,26 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = Split-Path -Parent $PSScriptRoot
-$exe  = Join-Path $root "work\port\build\Infamous2Recomp.exe"
-$dll  = Join-Path $root "work\port\build\Infamous2Game.dll"
-$elf  = Join-Path $root "work\EBOOT.elf"
+$root    = Split-Path -Parent $PSScriptRoot
+$baseExe = Join-Path $root "work\port\build\Infamous2Recomp.exe"
+$exe     = Join-Path $root "work\port\build\FestivalOfBloodRecomp.exe"
+$dll     = Join-Path $root "work\port\build\Infamous2Game.dll"
+$elf     = Join-Path $root "work\EBOOT.elf"
 
-if (-not (Test-Path -LiteralPath $exe)) { throw "Engine executable not found: $exe" }
+if (-not (Test-Path -LiteralPath $exe)) {
+    if (Test-Path -LiteralPath $baseExe) {
+        # Patch WWSJOB_PM_EA (0x008E5B00 -> 0x0092D900 for NPUA80657) in a local copy so native Wws_Job runner activates
+        $bytes = [System.IO.File]::ReadAllBytes($baseExe)
+        for ($i = 0; $i -le $bytes.Length - 4; $i++) {
+            if ($bytes[$i] -eq 0x00 -and $bytes[$i+1] -eq 0x5B -and $bytes[$i+2] -eq 0x8E -and $bytes[$i+3] -eq 0x00) {
+                $bytes[$i+1] = 0xD9; $bytes[$i+2] = 0x92
+            }
+        }
+        [System.IO.File]::WriteAllBytes($exe, $bytes)
+    } else {
+        throw "Engine executable not found: $baseExe"
+    }
+}
 if (-not (Test-Path -LiteralPath $dll)) { throw "Compiled game module not found: $dll" }
 if (-not (Test-Path -LiteralPath $elf)) { throw "Decrypted ELF not found: $elf" }
 
@@ -38,13 +52,15 @@ $env:PS3_OVERLAY_INI             = Join-Path $root "settings.ini"
 $env:PS3_SHADER_CACHE_DIR        = Join-Path $root "work\shader_cache"
 $env:PS3_INPUT_MAP               = Join-Path $root "input.toml"
 
-# Disable inFAMOUS 2-specific hardcoded native hooks so Festival of Blood runs on its own lifted PPU/SPU code
-$env:PS3_NATIVE_JOBS             = "0"
-$env:PS3_NATIVE_CULL             = "0"
-$env:PS3_NATIVE_ANIM             = "0"
+# Native SPU job runner, culling/anim acceleration, and GPU deferred lighting + SSAO
+$env:PS3_NATIVE_JOBS             = "1"
+$env:PS3_NATIVE_CULL             = "1"
+$env:PS3_NATIVE_ANIM             = "1"
+$env:PS3_PC_J204                 = "7"
 $env:PS3_D                       = "0"
 $env:PS3_D_TICK                  = "0"
-$env:PS3_PC_J204                 = "0"
+$env:PS3RECOMP_ENG_GPU_LIGHT     = "07000B80:07384B80"
+$env:PS3RECOMP_ENG_GPU_SSAO      = "0F800000"
 
 $env:GCM_SEMA_ACQUIRE            = "1"
 $env:GCM_SEMA_ACQUIRE_MS         = "200"
@@ -52,6 +68,7 @@ $env:GCM_PARK_GRACE_MS           = "1000"
 $env:PS3RECOMP_VK_WINDOW         = "1"
 $env:PS3RECOMP_VK_GUEST_PROGRAMS = "1"
 $env:SDL_GAMECONTROLLER_USE_BUTTON_LABELS = "0"
+$env:SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS = "1"
 $env:PS3_VERBOSE                 = if ($VerboseLog) { "1" } else { "0" }
 
 $defaults = "PS3RECOMP_FPS_CAP=$Fps;PS3_AUDIO_VOLUME=$Volume;PS3RECOMP_RENDER_SCALE=1.0;PS3RECOMP_SOFT_SHADOWS=2;PS3RECOMP_SSAO=2"
