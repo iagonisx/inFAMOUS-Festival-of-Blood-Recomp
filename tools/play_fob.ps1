@@ -62,9 +62,16 @@ Write-Host "Starting inFAMOUS: Festival of Blood (NPUA80657)..." -ForegroundColo
 Write-Host "  F1 = FPS HUD | F2 = Settings Menu | Alt+Enter / F11 = Fullscreen"
 Write-Host "  Logs: $sessionDir"
 
-Push-Location (Join-Path $root "work\port\build")
-try {
-    & $exe $elf 1> (Join-Path $sessionDir "stdout.log") 2> (Join-Path $sessionDir "stderr.log")
-} finally {
-    Pop-Location
-}
+$stdoutLog = Join-Path $sessionDir "stdout.log"
+$stderrLog = Join-Path $sessionDir "stderr.log"
+
+$p = Start-Process -FilePath $exe `
+    -ArgumentList "`"$elf`"" `
+    -WorkingDirectory (Join-Path $root "work\port\build") `
+    -RedirectStandardOutput $stdoutLog `
+    -RedirectStandardError $stderrLog `
+    -NoNewWindow `
+    -PassThru `
+    -Wait
+
+exit $p.ExitCode
