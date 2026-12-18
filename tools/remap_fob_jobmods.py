@@ -86,6 +86,24 @@ def main():
     with open(REG, "w", encoding="utf-8", newline="\n") as f:
         f.write(new_txt)
 
+    # Also ensure the SSAO jobmod (jobmod_e6fe749031f8_e2060) fills the AO VRAM tile (0xCF800000)
+    # with 0xFF (white = 1.0) once on startup so skipping SPU SSAO keeps 60 FPS with full brightness.
+    ssao_c = os.path.join(ROOT, "work", "port", "spu", "jobmod_e6fe749031f8_e2060", "spu_recomp.c")
+    if os.path.isfile(ssao_c):
+        stxt = open(ssao_c, "r", encoding="utf-8").read()
+        needle = "void jobmod_e6fe749031f8_e2060_spu_func_00006060(spu_context* ctx) {"
+        inject = (
+            needle + "\n"
+            "    { extern uint8_t* vm_base; static int s_fob_ao_white = 0; "
+            "if (!s_fob_ao_white && vm_base) { s_fob_ao_white = 1; "
+            "memset(vm_base + 0xCF800000u, 0xFF, 0xF0000u); } }"
+        )
+        if "s_fob_ao_white" not in stxt and needle in stxt:
+            stxt = stxt.replace(needle, inject, 1)
+            with open(ssao_c, "w", encoding="utf-8", newline="\n") as f:
+                f.write(stxt)
+            print("Patched jobmod_e6fe749031f8_e2060 entry to initialize AO VRAM (0xCF800000) to 0xFF.")
+
     print(f"Remapped {count} Festival of Blood jobmods in {REG}:")
     for name, (old_id, new_id) in sorted(mapping.items(), key=lambda kv: kv[1][1]):
         tag = " [PINNED]" if name in PINNED_IDS else ""

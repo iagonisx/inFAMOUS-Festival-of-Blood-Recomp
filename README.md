@@ -47,11 +47,12 @@ It is built on top of the open-source PlayStation 3 static recompilation work by
 ## Current Status
 
 - [x] `NPUA80657` `EBOOT.BIN` decrypted and verified (`PPU-4f5ef92b0175310104dc0c1dd7f9d0f387c818ea`).
-- [x] `Wws_Job` policy module (`WWSJOB_PM_EA`) located at `0x0092D900`.
-- [x] Full static recompilation completed (`26,104` PPU functions lifted + SPU + jobmods + firmware PRXs).
-- [x] Native x86-64 game module compiled and linked with `clang` + `lld` (`Infamous2Game.dll`, `100.2 MB`, `32,351` bound PPU functions).
-- [x] Boot verified: binds module, initializes Vulkan swapchain, Wwise audio (`cellAudio`), SDL3 controller input, SPURS SPU threads, and mounts/reads `NPUA80657` `.psarc` archives (`core.psarc`, `infamous1.psarc_s`).
-- [ ] In-game testing, performance tuning, and Festival of Blood-specific native SPU rewrites (currently runs on pure lifted PPU/SPU code with `PS3_NATIVE_JOBS=0`).
+- [x] Full PPU `.text` range (`0x77f4bc`, `27,235` PPU functions lifted; `33,602` bound functions) + SPU + all 27 jobmods + firmware PRXs.
+- [x] `Wws_Job` policy module (`WWSJOB_PM_EA`) relocated to `0x0092D900` (file offset `0x91D900`).
+- [x] Native x86-64 game module compiled and linked with `clang` + `lld` (`Infamous2Game.dll`, `102.8 MB`).
+- [x] **GPU Deferred Lighting (`219`, VRAM `0703D780:073C1780`)**, **Native Culling (`208/209/210`)**, and **60 FPS AO VRAM bypass** ported via `tools/remap_fob_jobmods.py`.
+- [x] **Playable in-game at 60 FPS** via Vulkan with proper lighting, WASAPI audio, SDL3 controller support, and full Brazilian Portuguese (`brazilian(fob).psarc` + `brazilian(fob)_text.psarc`) voice & subtitles.
+- [ ] Festival of Blood-specific native SPU rewrites (`204/213/218/220`) and RecompLauncher packaging.
 
 ## License
 
