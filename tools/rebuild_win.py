@@ -1401,7 +1401,7 @@ def step_ppu():
         fast.update({"PPU_LEAN_MEM": "1", "PPU_DRAIN_NONE": "1", "PPU_ICALL_INLINE": "1"})
     run("ppu", [PY, T("ppu_lifter.py"), ELF,
                 "--functions", "out/EBOOT.functions.json", "--hle-stubs", "out/EBOOT.imports.json",
-                "--code-end", "0x742e18", "--max-chunk-lines", "150000",
+                "--code-end", "0x77f4bc", "--max-chunk-lines", "150000",
                 # PORT_LIFT_JOBS: the lifter's worker processes (default: every CPU; a shared box,
                 # e.g. the Linux test server, keeps it to a few)
                 "--jobs", os.environ.get("PORT_LIFT_JOBS") or str(os.cpu_count() or 8),
@@ -1427,9 +1427,9 @@ def step_spu():
     fresh("spu")
     os.makedirs(os.path.join(PORT, "out"), exist_ok=True)
     run("spu", [PY, T("extract_spu_images.py"), ELF, "-o", "spu/images"])
-    # the Wws_Job policy module (guest 0x8E5B00, 11904 bytes, file offset 0x8D5B00)
+    # the Wws_Job policy module for Festival of Blood NPUA80657 (guest 0x92D900, 11904 bytes, file offset 0x91D900)
     with open(ELF, "rb") as f:
-        f.seek(0x8D5B00)
+        f.seek(0x91D900)
         blob = f.read(11904)
     with open(os.path.join(PORT, "out", "wwsjob_pm.bin"), "wb") as f:
         f.write(blob)
