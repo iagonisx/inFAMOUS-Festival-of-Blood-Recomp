@@ -43,6 +43,12 @@ PS3_MODULE_HVARS(DEF_R)
 #  define DECL_H(type, name, dims) extern type name dims;
 PS3_MODULE_HVARS(DECL_H)
 #  undef DECL_H
+/* Fallback definition for g_spu_get_wide when native SPU rewrites (spu_native.h) are disabled */
+#  if defined(_WIN32)
+__declspec(selectany) int g_spu_get_wide = 0;
+#  else
+__attribute__((weak)) int g_spu_get_wide = 0;
+#  endif
 #endif
 #undef DEF_R
 #undef DEF_C

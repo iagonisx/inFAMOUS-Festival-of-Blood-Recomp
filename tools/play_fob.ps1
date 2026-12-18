@@ -1,0 +1,70 @@
+# Launch the native Windows static recompilation of inFAMOUS: Festival of Blood (NPUA80657).
+# Usage:
+#   tools\play_fob.ps1 [-Fullscreen] [-Fps 60] [-Volume 100] [-VerboseLog]
+param(
+    [switch]$Fullscreen,
+    [int]$Fps = 60,
+    [int]$Volume = 100,
+    [switch]$VerboseLog
+)
+
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$exe  = Join-Path $root "work\port\build\Infamous2Recomp.exe"
+$dll  = Join-Path $root "work\port\build\Infamous2Game.dll"
+$elf  = Join-Path $root "work\EBOOT.elf"
+
+if (-not (Test-Path -LiteralPath $exe)) { throw "Engine executable not found: $exe" }
+if (-not (Test-Path -LiteralPath $dll)) { throw "Compiled game module not found: $dll" }
+if (-not (Test-Path -LiteralPath $elf)) { throw "Decrypted ELF not found: $elf" }
+
+$devFlash = "H:\Emulation\storage\rpcs3\dev_flash"
+if (-not (Test-Path -LiteralPath $devFlash)) {
+    $alt = Join-Path $root "work\dev_flash"
+    if (Test-Path -LiteralPath $alt) { $devFlash = $alt }
+}
+
+$sessionDir = Join-Path $root ("play\" + (Get-Date -Format "yyyy-MM-dd_HH-mm-ss"))
+New-Item -ItemType Directory -Force $sessionDir | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $root "game\gamedata") | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $root "work\shader_cache") | Out-Null
+
+$env:PS3_VFS_ROOT                = Join-Path $root "game\disc"
+$env:PS3_HDD0_ROOT               = Join-Path $root "game\dev_hdd0"
+$env:PS3_DEV_FLASH               = $devFlash
+$env:PS3_GAMEDATA_ROOT           = Join-Path $root "game\gamedata"
+$env:PS3_TITLE                   = "inFAMOUS: Festival of Blood"
+$env:PS3_OVERLAY_INI             = Join-Path $root "settings.ini"
+$env:PS3_SHADER_CACHE_DIR        = Join-Path $root "work\shader_cache"
+$env:PS3_INPUT_MAP               = Join-Path $root "input.toml"
+
+# Disable inFAMOUS 2-specific hardcoded native hooks so Festival of Blood runs on its own lifted PPU/SPU code
+$env:PS3_NATIVE_JOBS             = "0"
+$env:PS3_NATIVE_CULL             = "0"
+$env:PS3_NATIVE_ANIM             = "0"
+$env:PS3_D                       = "0"
+$env:PS3_D_TICK                  = "0"
+$env:PS3_PC_J204                 = "0"
+
+$env:GCM_SEMA_ACQUIRE            = "1"
+$env:GCM_SEMA_ACQUIRE_MS         = "200"
+$env:GCM_PARK_GRACE_MS           = "1000"
+$env:PS3RECOMP_VK_WINDOW         = "1"
+$env:PS3RECOMP_VK_GUEST_PROGRAMS = "1"
+$env:SDL_GAMECONTROLLER_USE_BUTTON_LABELS = "0"
+$env:PS3_VERBOSE                 = if ($VerboseLog) { "1" } else { "0" }
+
+$defaults = "PS3RECOMP_FPS_CAP=$Fps;PS3_AUDIO_VOLUME=$Volume;PS3RECOMP_RENDER_SCALE=1.0;PS3RECOMP_SOFT_SHADOWS=2;PS3RECOMP_SSAO=2"
+if ($Fullscreen) { $defaults += ";PS3RECOMP_VK_FULLSCREEN=1" }
+$env:PS3_OVERLAY_DEFAULTS = $defaults
+
+Write-Host "Starting inFAMOUS: Festival of Blood (NPUA80657)..." -ForegroundColor Cyan
+Write-Host "  F1 = FPS HUD | F2 = Settings Menu | Alt+Enter / F11 = Fullscreen"
+Write-Host "  Logs: $sessionDir"
+
+Push-Location (Join-Path $root "work\port\build")
+try {
+    & $exe $elf 1> (Join-Path $sessionDir "stdout.log") 2> (Join-Path $sessionDir "stderr.log")
+} finally {
+    Pop-Location
+}

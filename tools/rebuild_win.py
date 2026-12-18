@@ -800,7 +800,7 @@ def spu_rewrites():
         cs = [f for f in cs if f not in WINDOWS_ONLY_REWRITES]
     else:                                                      # (#165) one job 204 native: the one with lists
         cs = [f for f in cs if f != J204_DECK]
-    if not hooked or os.environ.get("PORT_SPU_NATIVES", "1") == "0":
+    if not hooked or os.environ.get("PORT_SPU_NATIVES", "0") == "0":
         cs = []
     want = {"zz_native_" + os.path.splitext(f)[0]: f for f in cs}
     for n in (os.listdir(spu) if os.path.isdir(spu) else []):

@@ -1,6 +1,6 @@
 # inFAMOUS: Festival of Blood — Static PC Recompilation (NPUA80657)
 
-Experimental native Windows PC static recompilation of **inFAMOUS: Festival of Blood** (`NPUA80657`, PlayStation 3), translating PowerPC Cell (PPU) and Cell SPU code into native x86-64 C/C++ with Direct3D 12 rendering, WASAPI audio, and SDL3 controller support.
+Experimental native Windows PC static recompilation of **inFAMOUS: Festival of Blood** (`NPUA80657`, PlayStation 3), translating PowerPC Cell (PPU) and Cell SPU code into native x86-64 C/C++ with Vulkan rendering, WASAPI audio, and SDL3 controller support.
 
 > **No copyrighted game files, firmware, or keys are included in this repository.** You must provide your own legally dumped copy of *inFAMOUS: Festival of Blood* (`NPUA80657`), its `.rap` license, and PS3 firmware modules (`liblv2`, `libsysmodule`, `libsre`).
 
@@ -34,6 +34,20 @@ Experimental native Windows PC static recompilation of **inFAMOUS: Festival of B
    $env:PORT_JOBS = "8"
    python -I tools/rebuild_win.py --only inputs,port,firmware,ppu,spu,jobs,module
    ```
+4. Launch the compiled native port:
+   ```powershell
+   .\Play Festival of Blood.cmd
+   # or: powershell -File tools\play_fob.ps1 [-Fullscreen] [-Fps 60] [-Volume 100]
+   ```
+
+## Current Status
+
+- [x] `NPUA80657` `EBOOT.BIN` decrypted and verified (`PPU-4f5ef92b0175310104dc0c1dd7f9d0f387c818ea`).
+- [x] `Wws_Job` policy module (`WWSJOB_PM_EA`) located at `0x0092D900`.
+- [x] Full static recompilation completed (`26,104` PPU functions lifted + SPU + jobmods + firmware PRXs).
+- [x] Native x86-64 game module compiled and linked with `clang` + `lld` (`Infamous2Game.dll`, `100.2 MB`, `32,351` bound PPU functions).
+- [x] Boot verified: binds module, initializes Vulkan swapchain, Wwise audio (`cellAudio`), SDL3 controller input, SPURS SPU threads, and mounts/reads `NPUA80657` `.psarc` archives (`core.psarc`, `infamous1.psarc_s`).
+- [ ] In-game testing, performance tuning, and Festival of Blood-specific native SPU rewrites (currently runs on pure lifted PPU/SPU code with `PS3_NATIVE_JOBS=0`).
 
 ## License
 
