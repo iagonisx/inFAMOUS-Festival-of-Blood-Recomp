@@ -17,11 +17,23 @@ $elf     = Join-Path $root "work\EBOOT.elf"
 
 if (-not (Test-Path -LiteralPath $exe)) {
     if (Test-Path -LiteralPath $baseExe) {
-        # Patch WWSJOB_PM_EA (0x008E5B00 -> 0x0092D900 for NPUA80657) and About URL in a local copy
+        # Patch NPUA80657 EAs (WWSJOB_PM_EA + 5 SSAO datamod EAs) and About URL in a local copy
         $bytes = [System.IO.File]::ReadAllBytes($baseExe)
-        for ($i = 0; $i -le $bytes.Length - 4; $i++) {
-            if ($bytes[$i] -eq 0x00 -and $bytes[$i+1] -eq 0x5B -and $bytes[$i+2] -eq 0x8E -and $bytes[$i+3] -eq 0x00) {
-                $bytes[$i+1] = 0xD9; $bytes[$i+2] = 0x92
+        $u32Patches = @(
+            @(0x008E5B00, 0x0092D900),  # WWSJOB_PM_EA
+            @(0x0087D500, 0x008C5500),  # SSAO_DM_DEPTH
+            @(0x0087F880, 0x008C7880),  # SSAO_DM_AO
+            @(0x0087D880, 0x008C5880),  # SSAO_DM_BLUR_H
+            @(0x0087E480, 0x008C6480),  # SSAO_DM_BLUR_V
+            @(0x0087EC80, 0x008C6C80)   # SSAO_DM_UPSAMPLE
+        )
+        foreach ($pair in $u32Patches) {
+            $o = [BitConverter]::GetBytes([uint32]$pair[0])
+            $n = [BitConverter]::GetBytes([uint32]$pair[1])
+            for ($i = 0; $i -le $bytes.Length - 4; $i++) {
+                if ($bytes[$i] -eq $o[0] -and $bytes[$i+1] -eq $o[1] -and $bytes[$i+2] -eq $o[2] -and $bytes[$i+3] -eq $o[3]) {
+                    $bytes[$i] = $n[0]; $bytes[$i+1] = $n[1]; $bytes[$i+2] = $n[2]; $bytes[$i+3] = $n[3]
+                }
             }
         }
         $oldUrl = [System.Text.Encoding]::ASCII.GetBytes("https://github.com/SamiEnazi/infamous2-port")

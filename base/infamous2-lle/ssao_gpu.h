@@ -16,11 +16,11 @@
 #pragma once
 #include <stdint.h>
 
-#define SSAO_DM_DEPTH    0x0087D500u   /* E */
-#define SSAO_DM_AO       0x0087F880u   /* A */
-#define SSAO_DM_BLUR_H   0x0087D880u   /* D */
-#define SSAO_DM_BLUR_V   0x0087E480u   /* C */
-#define SSAO_DM_UPSAMPLE 0x0087EC80u   /* B */
+#define SSAO_DM_DEPTH    0x008C5500u   /* E (Festival of Blood NPUA80657; i2: 0x0087D500) */
+#define SSAO_DM_AO       0x008C7880u   /* A (Festival of Blood NPUA80657; i2: 0x0087F880) */
+#define SSAO_DM_BLUR_H   0x008C5880u   /* D (Festival of Blood NPUA80657; i2: 0x0087D880) */
+#define SSAO_DM_BLUR_V   0x008C6480u   /* C (Festival of Blood NPUA80657; i2: 0x0087E480) */
+#define SSAO_DM_UPSAMPLE 0x008C6C80u   /* B (Festival of Blood NPUA80657; i2: 0x0087EC80) */
 
 typedef struct SsaoGpuConsts {
     float    depth_ab[4];  /* E params: A, B (w = 1/(A*z24*2^-24*(1+2^-23) + B)), 0, 0          */
