@@ -65,6 +65,39 @@ if (Test-Path -LiteralPath $settingsIni) {
         $cfg = $cfg -replace '\(fob\)', ''
         Set-Content -LiteralPath $settingsIni -Value $cfg -NoNewline
     }
+    # Sync Festival of Blood's (fob).psarc voice/text archives with the chosen language (with .orig backups)
+    $voiceLang = if ($cfg -match 'PS3_VOICE_LANG=(\w+)') { $Matches[1].ToLower() } else { "brazilian" }
+    $textLang  = if ($cfg -match 'PS3_TEXT_LANG=(\w+)')  { $Matches[1].ToLower() } else { "brazilian" }
+    foreach ($psarcDir in @(
+        (Join-Path $root "game\disc\PS3_GAME\USRDIR\cache_fob\psarc"),
+        (Join-Path $root "game\dev_hdd0\game\NPUA80657_INSTALL\USRDIR\cache_fob\psarc")
+    )) {
+        if (-not (Test-Path -LiteralPath $psarcDir)) { continue }
+        # Voice: english(fob).psarc
+        $enV = Join-Path $psarcDir "english(fob).psarc"
+        $enVOrig = "$enV.orig"
+        $tgtV = Join-Path $psarcDir "$voiceLang(fob).psarc"
+        if ((Test-Path -LiteralPath $enV) -and -not (Test-Path -LiteralPath $enVOrig)) {
+            Copy-Item -LiteralPath $enV -Destination $enVOrig -Force
+        }
+        if ($voiceLang -eq "english" -and (Test-Path -LiteralPath $enVOrig)) {
+            if ((Get-Item $enV).Length -ne (Get-Item $enVOrig).Length) { Copy-Item -LiteralPath $enVOrig -Destination $enV -Force }
+        } elseif ((Test-Path -LiteralPath $tgtV) -and (Test-Path -LiteralPath $enV)) {
+            if ((Get-Item $enV).Length -ne (Get-Item $tgtV).Length) { Copy-Item -LiteralPath $tgtV -Destination $enV -Force }
+        }
+        # Text/subtitles: english(fob)_text.psarc
+        $enT = Join-Path $psarcDir "english(fob)_text.psarc"
+        $enTOrig = "$enT.orig"
+        $tgtT = Join-Path $psarcDir "$textLang(fob)_text.psarc"
+        if ((Test-Path -LiteralPath $enT) -and -not (Test-Path -LiteralPath $enTOrig)) {
+            Copy-Item -LiteralPath $enT -Destination $enTOrig -Force
+        }
+        if ($textLang -eq "english" -and (Test-Path -LiteralPath $enTOrig)) {
+            if ((Get-Item $enT).Length -ne (Get-Item $enTOrig).Length) { Copy-Item -LiteralPath $enTOrig -Destination $enT -Force }
+        } elseif ((Test-Path -LiteralPath $tgtT) -and (Test-Path -LiteralPath $enT)) {
+            if ((Get-Item $enT).Length -ne (Get-Item $tgtT).Length) { Copy-Item -LiteralPath $tgtT -Destination $enT -Force }
+        }
+    }
 }
 
 $env:PS3_VFS_ROOT                = Join-Path $root "game\disc"
@@ -76,15 +109,16 @@ $env:PS3_OVERLAY_INI             = $settingsIni
 $env:PS3_SHADER_CACHE_DIR        = Join-Path $root "work\shader_cache"
 $env:PS3_INPUT_MAP               = Join-Path $root "input.toml"
 
-# Native SPU job runner + verified FoB culling (208/209/210) + GPU deferred lighting (219) & GPU SSAO (226)
+# Native SPU job runner + verified FoB culling (208/209/210) + GPU deferred lighting (219, FoB VRAM 0703D780:073C1780)
+# GPU SSAO kept off by default because FoB's AO buffer address differs from inFAMOUS 2's 0F800000 (caused overly dark gameplay)
 $env:PS3_NATIVE_JOBS             = "1"
 $env:PS3_NATIVE_CULL             = "1"
 $env:PS3_NATIVE_ANIM             = "0"
 $env:PS3_PC_J204                 = "0"
 $env:PS3_D                       = "0"
 $env:PS3_D_TICK                  = "0"
-$env:PS3RECOMP_ENG_GPU_LIGHT     = "07000B80:07384B80"
-$env:PS3RECOMP_ENG_GPU_SSAO      = "0F800000"
+$env:PS3RECOMP_ENG_GPU_LIGHT     = "0703D780:073C1780"
+$env:PS3RECOMP_ENG_GPU_SSAO      = ""
 
 $env:GCM_SEMA_ACQUIRE            = "1"
 $env:GCM_SEMA_ACQUIRE_MS         = "200"
