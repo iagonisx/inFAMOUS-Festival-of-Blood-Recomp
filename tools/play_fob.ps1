@@ -131,7 +131,9 @@ $env:PS3_PC_J204                 = "0"
 $env:PS3_D                       = "0"
 $env:PS3_D_TICK                  = "0"
 $env:PS3RECOMP_ENG_GPU_LIGHT     = "0703D780:073C1780"
-$env:PS3RECOMP_ENG_GPU_SSAO      = "0F800000"
+# Use 0F800001 so gpu_ssao skips the slow SPU SSAO + GPU->CPU readback (60 FPS),
+# while the game samples the white-filled (0xFF) AO VRAM at 0x0F800000 (full brightness, no dark SSAO bug)
+$env:PS3RECOMP_ENG_GPU_SSAO      = "0F800001"
 
 $env:GCM_SEMA_ACQUIRE            = "1"
 $env:GCM_SEMA_ACQUIRE_MS         = "200"
