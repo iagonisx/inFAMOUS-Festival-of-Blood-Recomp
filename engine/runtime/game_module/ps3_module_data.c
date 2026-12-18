@@ -49,6 +49,11 @@ __declspec(selectany) int g_spu_get_wide = 0;
 #  else
 __attribute__((weak)) int g_spu_get_wide = 0;
 #  endif
+/* Register Festival of Blood (NPUA80657) Wws_Job policy module (0x0092D900, 11904 bytes -> image 3) */
+extern void spu_overlay_register_region_at(uint32_t ea, uint32_t lsa, uint32_t size, int image_id);
+__attribute__((constructor)) static void fob_register_wwsjob_pm(void) {
+    spu_overlay_register_region_at(0x0092D900u, 0xA00u, 11904u, 3);
+}
 #endif
 #undef DEF_R
 #undef DEF_C
