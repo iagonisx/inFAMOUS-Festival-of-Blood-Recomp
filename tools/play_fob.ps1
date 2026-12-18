@@ -17,11 +17,25 @@ $elf     = Join-Path $root "work\EBOOT.elf"
 
 if (-not (Test-Path -LiteralPath $exe)) {
     if (Test-Path -LiteralPath $baseExe) {
-        # Patch WWSJOB_PM_EA (0x008E5B00 -> 0x0092D900 for NPUA80657) in a local copy so native Wws_Job runner activates
+        # Patch WWSJOB_PM_EA (0x008E5B00 -> 0x0092D900 for NPUA80657) and About URL in a local copy
         $bytes = [System.IO.File]::ReadAllBytes($baseExe)
         for ($i = 0; $i -le $bytes.Length - 4; $i++) {
             if ($bytes[$i] -eq 0x00 -and $bytes[$i+1] -eq 0x5B -and $bytes[$i+2] -eq 0x8E -and $bytes[$i+3] -eq 0x00) {
                 $bytes[$i+1] = 0xD9; $bytes[$i+2] = 0x92
+            }
+        }
+        $oldUrl = [System.Text.Encoding]::ASCII.GetBytes("https://github.com/SamiEnazi/infamous2-port")
+        $newUrl = [System.Text.Encoding]::ASCII.GetBytes("https://github.com/iagonisx")
+        for ($i = 0; $i -le $bytes.Length - $oldUrl.Length; $i++) {
+            $match = $true
+            for ($j = 0; $j -lt $oldUrl.Length; $j++) {
+                if ($bytes[$i + $j] -ne $oldUrl[$j]) { $match = $false; break }
+            }
+            if ($match) {
+                for ($j = 0; $j -lt $oldUrl.Length; $j++) {
+                    $bytes[$i + $j] = if ($j -lt $newUrl.Length) { $newUrl[$j] } else { 0 }
+                }
+                break
             }
         }
         [System.IO.File]::WriteAllBytes($exe, $bytes)
@@ -43,24 +57,33 @@ New-Item -ItemType Directory -Force $sessionDir | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $root "game\gamedata") | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $root "work\shader_cache") | Out-Null
 
+# Fix F2 menu saving "brazilian(fob)" instead of "brazilian" in settings.ini
+$settingsIni = Join-Path $root "settings.ini"
+if (Test-Path -LiteralPath $settingsIni) {
+    $cfg = Get-Content -LiteralPath $settingsIni -Raw
+    if ($cfg -match '\(fob\)') {
+        $cfg = $cfg -replace '\(fob\)', ''
+        Set-Content -LiteralPath $settingsIni -Value $cfg -NoNewline
+    }
+}
+
 $env:PS3_VFS_ROOT                = Join-Path $root "game\disc"
 $env:PS3_HDD0_ROOT               = Join-Path $root "game\dev_hdd0"
 $env:PS3_DEV_FLASH               = $devFlash
 $env:PS3_GAMEDATA_ROOT           = Join-Path $root "game\gamedata"
 $env:PS3_TITLE                   = "inFAMOUS: Festival of Blood"
-$env:PS3_OVERLAY_INI             = Join-Path $root "settings.ini"
+$env:PS3_OVERLAY_INI             = $settingsIni
 $env:PS3_SHADER_CACHE_DIR        = Join-Path $root "work\shader_cache"
 $env:PS3_INPUT_MAP               = Join-Path $root "input.toml"
 
-# Native SPU job runner, culling/anim acceleration, and GPU deferred lighting + SSAO
+# Native SPU job runner + culling/anim acceleration
+# Note: GPU_LIGHT / GPU_SSAO stay disabled until FoB SPU light/SSAO routine addresses are mapped (otherwise gameplay renders too dark)
 $env:PS3_NATIVE_JOBS             = "1"
 $env:PS3_NATIVE_CULL             = "1"
 $env:PS3_NATIVE_ANIM             = "1"
 $env:PS3_PC_J204                 = "7"
 $env:PS3_D                       = "0"
 $env:PS3_D_TICK                  = "0"
-$env:PS3RECOMP_ENG_GPU_LIGHT     = "07000B80:07384B80"
-$env:PS3RECOMP_ENG_GPU_SSAO      = "0F800000"
 
 $env:GCM_SEMA_ACQUIRE            = "1"
 $env:GCM_SEMA_ACQUIRE_MS         = "200"

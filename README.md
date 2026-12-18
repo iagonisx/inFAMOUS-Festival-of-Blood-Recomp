@@ -1,15 +1,19 @@
 # inFAMOUS: Festival of Blood — Static PC Recompilation (NPUA80657)
 
-Experimental native Windows PC static recompilation of **inFAMOUS: Festival of Blood** (`NPUA80657`, PlayStation 3), translating PowerPC Cell (PPU) and Cell SPU code into native x86-64 C/C++ with Vulkan rendering, WASAPI audio, and SDL3 controller support.
+Experimental native Windows PC static recompilation of **inFAMOUS: Festival of Blood** (`NPUA80657`, PlayStation 3), **modified and ported by [iagonisx](https://github.com/iagonisx)** based on the open-source *inFAMOUS 2* PC port architecture and `ps3recomp`.
+
+It translates PowerPC Cell (PPU) and Cell SPU code from *inFAMOUS: Festival of Blood* into native x86-64 C/C++ with Vulkan rendering, WASAPI audio, and SDL3 controller support.
 
 > **No copyrighted game files, firmware, or keys are included in this repository.** You must provide your own legally dumped copy of *inFAMOUS: Festival of Blood* (`NPUA80657`), its `.rap` license, and PS3 firmware modules (`liblv2`, `libsysmodule`, `libsre`).
 
-## Architecture & Credits
+## Credits & Upstream Base
 
-*inFAMOUS: Festival of Blood* shares the Sucker Punch PS3 engine with *inFAMOUS 2*. This repository builds directly on top of the open-source PlayStation 3 static recompilation ecosystem:
+This project was **modified and adapted specifically for *inFAMOUS: Festival of Blood* (`NPUA80657`) by [iagonisx](https://github.com/iagonisx)** (including `NPUA80657` PPU `.text` range `0x77f4bc`, `Wws_Job` policy module relocation to `0x0092D900`, `Infamous2Game.dll` module integration, Brazilian Portuguese language handling, and Windows launcher tooling).
 
+It is built on top of the open-source PlayStation 3 static recompilation work by:
+
+- **[SamiEnazi/infamous2-port](https://github.com/SamiEnazi/infamous2-port)** & **Erik Martins (`infamous2-recomp`)** — Upstream *inFAMOUS 2* Sucker Punch engine runtime (`infamous2-lle`), Vulkan RSX renderer, and slim `clang`+`lld` module builder.
 - **[sp00nznet/ps3recomp](https://github.com/sp00nznet/ps3recomp)** — PowerPC Cell PPU/SPU static recompiler (`ppu_lifter.py`, `spu_lifter.py`) and PS3 HLE/LLE runtime.
-- **[SamiEnazi/infamous2-port](https://github.com/SamiEnazi/infamous2-port)** & **Erik Martins (`infamous2-recomp`)** — Sucker Punch engine runtime (`infamous2-lle`), D3D12/Vulkan renderer, SPU lighting/SSAO pipeline, and slim `clang`+`lld` module builder.
 
 ## Target Binary Metadata (`NPUA80657`)
 
