@@ -109,8 +109,9 @@ $env:PS3_OVERLAY_INI             = $settingsIni
 $env:PS3_SHADER_CACHE_DIR        = Join-Path $root "work\shader_cache"
 $env:PS3_INPUT_MAP               = Join-Path $root "input.toml"
 
-# Native SPU job runner + verified FoB culling (208/209/210) + GPU deferred lighting (219, FoB VRAM 0703D780:073C1780)
-# GPU SSAO kept off by default because FoB's AO buffer address differs from inFAMOUS 2's 0F800000 (caused overly dark gameplay)
+# Native SPU job runner + verified FoB culling (208/209/210) + GPU deferred lighting (219) & GPU SSAO (226)
+# Both GPU_LIGHT and GPU_SSAO must be enabled to skip slow GPU->CPU readbacks and hit 60 FPS;
+# SSAO strength defaults to 0 so gameplay lighting stays bright (adjustable live in F2 > Lighting).
 $env:PS3_NATIVE_JOBS             = "1"
 $env:PS3_NATIVE_CULL             = "1"
 $env:PS3_NATIVE_ANIM             = "0"
@@ -118,7 +119,7 @@ $env:PS3_PC_J204                 = "0"
 $env:PS3_D                       = "0"
 $env:PS3_D_TICK                  = "0"
 $env:PS3RECOMP_ENG_GPU_LIGHT     = "0703D780:073C1780"
-$env:PS3RECOMP_ENG_GPU_SSAO      = ""
+$env:PS3RECOMP_ENG_GPU_SSAO      = "0F800000"
 
 $env:GCM_SEMA_ACQUIRE            = "1"
 $env:GCM_SEMA_ACQUIRE_MS         = "200"
@@ -129,7 +130,7 @@ $env:SDL_GAMECONTROLLER_USE_BUTTON_LABELS = "0"
 $env:SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS = "1"
 $env:PS3_VERBOSE                 = if ($VerboseLog) { "1" } else { "0" }
 
-$defaults = "PS3RECOMP_FPS_CAP=$Fps;PS3_AUDIO_VOLUME=$Volume;PS3RECOMP_RENDER_SCALE=1.0;PS3RECOMP_SOFT_SHADOWS=2;PS3RECOMP_SSAO=2"
+$defaults = "PS3RECOMP_FPS_CAP=$Fps;PS3_AUDIO_VOLUME=$Volume;PS3RECOMP_RENDER_SCALE=1.0;PS3RECOMP_SOFT_SHADOWS=2;PS3RECOMP_SSAO=0;PS3RECOMP_SSAO_STRENGTH=0"
 if ($Fullscreen) { $defaults += ";PS3RECOMP_VK_FULLSCREEN=1" }
 $env:PS3_OVERLAY_DEFAULTS = $defaults
 
