@@ -1,16 +1,45 @@
 {
   "$schema": "https://recomp.fyi/schema/v1.json",
+  "project": "inFAMOUS: Festival of Blood Recomp",
   "game": "Infamous: Festival of Blood",
   "wikidata": "Q576283",
   "system": "PS3",
   "type": "recomp",
   "status": "in-progress",
-  "targets": ["Windows"],
-  "toolchain": "Ps3recomp",
-  "original": {"region": "USA", "serial": "NPUA80657"},
-  "maintainers": [{"name": "iagonisx", "link": "https://github.com/iagonisx"}],
-  "links": [
-    {"label": "Upstream (inFAMOUS 2 port)", "url": "https://github.com/SamiEnazi/infamous2-port"}
+  "targets": [
+    "Windows"
   ],
-  "notes": "Experimental Windows x64 (Vulkan) port, based on the inFAMOUS 2 PC port. Playable in-game at 60 FPS."
+  "toolchain": "Ps3recomp",
+  "approach": "Static recompilation of PPU and SPU code to native x86-64, Vulkan renderer",
+  "original": {
+    "region": "USA",
+    "serial": "NPUA80657"
+  },
+  "maintainers": [
+    {
+      "name": "iagonisx",
+      "link": "https://github.com/iagonisx"
+    }
+  ],
+  "tags": [
+    "ps3",
+    "recomp",
+    "windows",
+    "vulkan"
+  ],
+  "links": [
+    {
+      "label": "README and build steps",
+      "url": "https://github.com/iagonisx/inFAMOUS-Festival-of-Blood-Recomp#readme"
+    },
+    {
+      "label": "Upstream (inFAMOUS 2 port)",
+      "url": "https://github.com/SamiEnazi/infamous2-port"
+    },
+    {
+      "label": "ps3recomp",
+      "url": "https://github.com/sp00nznet/ps3recomp"
+    }
+  ],
+  "notes": "Experimental Windows x64 (Vulkan) port, based on the inFAMOUS 2 PC port. Playable in-game at 60 FPS, not yet verified start to finish. Lighting, WASAPI audio, SDL3 controllers and Brazilian Portuguese voice and subtitles work. No prebuilt release: you build it from your own PSN copy (NPUA80657). Next: native SPU rewrites specific to Festival of Blood and RecompLauncher packaging."
 }
