@@ -1,0 +1,16 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Infamous: Festival of Blood",
+  "wikidata": "Q576283",
+  "system": "PS3",
+  "type": "recomp",
+  "status": "in-progress",
+  "targets": ["Windows"],
+  "toolchain": "Ps3recomp",
+  "original": {"region": "USA", "serial": "NPUA80657"},
+  "maintainers": [{"name": "iagonisx", "link": "https://github.com/iagonisx"}],
+  "links": [
+    {"label": "Upstream (inFAMOUS 2 port)", "url": "https://github.com/SamiEnazi/infamous2-port"}
+  ],
+  "notes": "Experimental Windows x64 (Vulkan) port, based on the inFAMOUS 2 PC port. Playable in-game at 60 FPS."
+}
